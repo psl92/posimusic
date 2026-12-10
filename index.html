@@ -263,7 +263,6 @@ body{
     border-radius:50%;
     top:-3.5px;
 }
-/* ========== 新版视频弹窗播放器样式 ========== */
 .popup-mask{
     position:fixed;
     inset:0;
@@ -274,218 +273,81 @@ body{
     pointer-events:auto;
 }
 .popup-player-box{
-    width: 960px;
-    max-width: 94vw;
-    height: 620px;
-    max-height: 92vh;
-    background: rgba(20, 18, 45, 0.62);
-    backdrop-filter: blur(22px) saturate(140%);
-    border: 1px solid rgba(255,255,255,0.18);
-    border-radius: 22px;
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    transform: translate(-50%, -50%);
-    box-shadow: 0 20px 60px rgba(0,0,0,0.35);
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-    transition: all 0.25s ease;
+    width:620px;
+    background:rgba(255,255,255,0.16);
+    backdrop-filter: blur(20px) saturate(120%);
+    border:1px solid rgba(255,255,255,0.35);
+    border-radius:18px;
+    padding:32px 24px 24px 24px;
+    position:absolute;
+    left:50%;
+    top:50%;
+    transform:translate(-50%,-50%);
+    box-shadow:0 10px 35px rgba(110,70,200,0.18);
+    transition: all 0.24s ease;
+    pointer-events:auto;
 }
 .popup-mask.mini .popup-player-box{
-    width: 320px;
-    height: 200px;
-    right: 12px;
-    bottom: 100px;
-    left: auto;
-    top: auto;
-    transform: none;
+    left:auto;
+    top:auto;
+    right:12px;
+    bottom:100px;
+    transform:none;
+    width:260px;
+    padding:10px 12px;
+    opacity:0.85;
 }
-.popup-mask.mini .popup-control-bar,
-.popup-mask.mini .video-info-panel,
-.popup-mask.mini .video-lyric,
+.popup-mask.mini .popup-media,
+.popup-mask.mini .popup-control,
 .popup-mask.mini .popup-info{
     display:none;
 }
 .popup-header-bar{
-    height: 54px;
-    padding: 0 18px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    background: linear-gradient(180deg, rgba(255,255,255,0.08), rgba(255,255,255,0));
-    border-bottom: 1px solid rgba(255,255,255,0.08);
-    cursor: move;
-    z-index: 12;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    position:absolute;
+    top:8px;
+    right:16px;
+    left:16px;
+    cursor:move;
+    z-index:10;
+    height:32px;
 }
-.popup-title{
-    font-size: 15px;
-    font-weight: 600;
-    color: rgba(255,255,255,0.88);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+.popup-mini{
+    border:none;background:rgba(255,255,255,0.3);border:1px solid rgba(255,255,255,0.4);font-size:22px;cursor:pointer;border-radius:8px;color:#443388;
 }
-.popup-header-actions{
-    display: flex;
-    gap: 8px;
-}
-.popup-mini,
 .popup-close{
-    width: 30px;
-    height: 30px;
-    border: 1px solid rgba(255,255,255,0.16);
-    background: rgba(255,255,255,0.08);
-    color: rgba(255,255,255,0.78);
-    border-radius: 9px;
-    cursor: pointer;
-    font-size: 16px;
-    display:flex;
-    align-items:center;
-    justify-content:center;
+    border:none;background:rgba(255,255,255,0.3);border:1px solid rgba(255,255,255,0.4);font-size:24px;cursor:pointer;border-radius:8px;color:#443388;
 }
-.popup-mini:hover,
-.popup-close:hover{
-    background: rgba(255,255,255,0.18);
-}
-.popup-main{
-    flex: 1;
-    min-height: 0;
-    position: relative;
-    padding: 14px;
-}
-.popup-media-wrap{
-    position: relative;
-    width: 100%;
-    height: 100%;
-    border-radius: 16px;
-    overflow: hidden;
-    background: #000;
-}
+.popup-info{margin-bottom:12px;margin-top:8px;}
+.popup-title{font-size:20px;font-weight:bold;color:#111;}
+.popup-author{font-size:14px;color:#333;margin-top:4px;display:none;}
 .popup-media{
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-    display: block;
+    width:100%;
+    max-height:320px;
+    background:#000;
+    border-radius:10px;
+    margin-bottom:14px;
+    position:relative;
+    z-index:1;
 }
-.video-lyric{
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    padding: 14px 18px;
-    background: linear-gradient(180deg, rgba(0,0,0,0), rgba(0,0,0,0.72));
-    color: rgba(255,255,255,0.72);
-    font-size: 14px;
-    text-align: center;
-    max-height: 96px;
-    overflow: hidden;
+.popup-control{
+    display:flex;gap:16px;justify-content:center;
+    margin-top:10px;
 }
-.video-lyric .lyric-item{
-    line-height: 1.8;
+.popup-control button{
+    padding:8px 18px;
+    border:1px solid rgba(255,255,255,0.4);
+    background:rgba(255,255,255,0.32);
+    border-radius:8px;
+    cursor:pointer;
+    color:#6b3fc9;
+    transition:0.2s;
 }
-.video-lyric .lyric-item.active{
-    color: #c9b8ff;
-    font-weight: 700;
+.popup-control button:hover{
+    background:rgba(255,255,255,0.48);
 }
-.video-info-panel{
-    position: absolute;
-    top: 14px;
-    right: 14px;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    z-index: 10;
-}
-.info-card{
-    min-width: 120px;
-    padding: 10px 12px;
-    background: rgba(255,255,255,0.1);
-    border: 1px solid rgba(255,255,255,0.14);
-    border-radius: 12px;
-    backdrop-filter: blur(14px);
-}
-.info-label{
-    font-size: 11px;
-    color: rgba(255,255,255,0.52);
-    margin-bottom: 4px;
-}
-.info-value{
-    font-size: 14px;
-    font-weight: 600;
-    color: rgba(255,255,255,0.88);
-}
-.popup-control-bar{
-    padding: 12px 18px 14px;
-    background: linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.14));
-    border-top: 1px solid rgba(255,255,255,0.1);
-}
-.control-progress{
-    display:flex;
-    align-items:center;
-    gap:12px;
-    margin-bottom: 10px;
-}
-.control-progress-track{
-    flex: 1;
-    height: 6px;
-    background: rgba(255,255,255,0.14);
-    border-radius: 99px;
-    position: relative;
-    cursor: pointer;
-}
-.control-progress-fill{
-    height: 100%;
-    width: 0%;
-    background: linear-gradient(90deg, #8364e8, #b9a7ff);
-    border-radius: 99px;
-}
-.control-progress-thumb{
-    position: absolute;
-    top: 50%;
-    left: 0%;
-    width: 14px;
-    height: 14px;
-    background: #fff;
-    border: 2px solid #8364e8;
-    border-radius: 50%;
-    transform: translate(-50%, -50%);
-    box-shadow: 0 0 10px rgba(131, 100, 232, 0.55);
-}
-.control-time{
-    font-size: 12px;
-    color: rgba(255,255,255,0.72);
-    font-variant-numeric: tabular-nums;
-    min-width: 92px;
-    text-align: right;
-}
-.control-buttons{
-    display:flex;
-    justify-content:center;
-    gap: 10px;
-}
-.control-buttons button{
-    width: 38px;
-    height: 38px;
-    border-radius: 12px;
-    border: 1px solid rgba(255,255,255,0.14);
-    background: rgba(255,255,255,0.08);
-    color: rgba(255,255,255,0.86);
-    cursor: pointer;
-    font-size: 16px;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    transition: 0.2s;
-}
-.control-buttons button:hover{
-    background: rgba(255,255,255,0.18);
-    color: #fff;
-}
-.popup-info{
-    display:none;
-}
-/* ========== 以上新版弹窗样式结束 ========== */
 .card-more-menu{
     position:fixed;
     background:rgba(255,255,255,0.24);
@@ -719,68 +581,25 @@ body{
     </div>
 </div>
 
-<!-- ========== 新版视频弹窗结构 ========== -->
 <div class="popup-mask" id="popupMask">
     <div class="popup-player-box" id="popupBox">
         <div class="popup-header-bar" id="popupDragBar">
-            <div class="popup-title" id="popTitle">未选择视频</div>
-            <div class="popup-header-actions">
-                <button class="popup-mini" id="popupMini" title="小窗">−</button>
-                <button class="popup-close" id="popupClose" title="关闭">×</button>
-            </div>
+            <button class="popup-mini" id="popupMini">−</button>
+            <button class="popup-close" id="popupClose">×</button>
         </div>
-        <div class="popup-main">
-            <div class="popup-media-wrap">
-                <video class="popup-media" id="popMedia" playsinline></video>
-                <div class="video-lyric" id="videoLyric">
-                    <div class="lyric-item active">等待播放...</div>
-                </div>
-                <div class="video-info-panel">
-                    <div class="info-card">
-                        <div class="info-label">时长</div>
-                        <div class="info-value" id="popDuration">00:00</div>
-                    </div>
-                    <div class="info-card">
-                        <div class="info-label">当前时间</div>
-                        <div class="info-value" id="popCurrentTime">00:00</div>
-                    </div>
-                    <div class="info-card">
-                        <div class="info-label">音量</div>
-                        <div class="info-value" id="popVolume">100%</div>
-                    </div>
-                    <div class="info-card">
-                        <div class="info-label">循环</div>
-                        <div class="info-value" id="popModeText">列表循环</div>
-                    </div>
-                </div>
-            </div>
+        <div class="popup-info">
+            <div class="popup-title" id="popTitle"></div>
+            <div class="popup-author" id="popAuthor"></div>
         </div>
-        <div class="popup-control-bar">
-            <div class="control-progress">
-                <div class="control-progress-track" id="controlProgressTrack">
-                    <div class="control-progress-fill" id="controlProgressFill"></div>
-                    <div class="control-progress-thumb" id="controlProgressThumb"></div>
-                </div>
-                <div class="control-time">
-                    <span id="controlCurrentTime">00:00</span>
-                    <span>/</span>
-                    <span id="controlDuration">00:00</span>
-                </div>
-            </div>
-            <div class="control-buttons">
-                <button id="popPrev" title="上一个">◀</button>
-                <button id="popRewind" title="后退5秒">⏪</button>
-                <button id="popPlay" title="播放/暂停">▶</button>
-                <button id="popForward" title="前进5秒">⏩</button>
-                <button id="popNext" title="下一个">▶</button>
-                <button id="popFav" title="收藏">♡</button>
-                <button id="popComment" title="评论">💬</button>
-                <button id="popFull" title="全屏">⛶</button>
-            </div>
+        <video class="popup-media" id="popMedia"></video>
+        <div class="popup-control">
+            <button id="popPrev">上一曲</button>
+            <button id="popPlay">播放</button>
+            <button id="popNext">下一曲</button>
+            <button id="popFull">全屏(F)</button>
         </div>
     </div>
 </div>
-
 <div class="card-more-menu" id="moreMenu">
     <div data-act="share">分享</div>
     <div data-act="addToCollect">加入收藏</div>
@@ -837,18 +656,6 @@ const dom = {
     popMedia:document.getElementById("popMedia"),
     popPlay:document.getElementById("popPlay"),
     popFull:document.getElementById("popFull"),
-    popDuration:document.getElementById("popDuration"),
-    popCurrentTime:document.getElementById("popCurrentTime"),
-    popVolume:document.getElementById("popVolume"),
-    popModeText:document.getElementById("popModeText"),
-    videoLyric:document.getElementById("videoLyric"),
-    controlProgressTrack:document.getElementById("controlProgressTrack"),
-    controlProgressFill:document.getElementById("controlProgressFill"),
-    controlProgressThumb:document.getElementById("controlProgressThumb"),
-    controlCurrentTime:document.getElementById("controlCurrentTime"),
-    controlDuration:document.getElementById("controlDuration"),
-    popFav:document.getElementById("popFav"),
-    popComment:document.getElementById("popComment"),
     moreMenu:document.getElementById("moreMenu"),
     btnPrev:document.getElementById("btnPrev"),
     btnPlay:document.getElementById("btnPlay"),
@@ -864,12 +671,6 @@ const dom = {
     bottomPlayerWrap:document.getElementById("bottomPlayerWrap")
 };
 
-function formatTime(s){
-    if(isNaN(s)) return '00:00';
-    let m = Math.floor(s / 60);
-    let sec = Math.floor(s % 60);
-    return String(m).padStart(2,'0') + ':' + String(sec).padStart(2,'0');
-}
 function isHiddenTrack(key){
     const lower = String(key).toLowerCase();
     return HIDDEN_TRACK_WORDS.some(w => lower.includes(w.toLowerCase()));
@@ -948,14 +749,13 @@ dom.appMask.addEventListener("click", e => {
     })
     document.addEventListener("mouseup",()=>{popupDragging=false;})
 })();
-
 function syncPlayButtonState(){
     if(dom.popMedia.paused){
-        dom.popPlay.innerText = "▶";
+        dom.popPlay.innerText = "播放";
         dom.btnPlay.innerText = "▶";
         dom.btnBottomPause.innerText = "▶";
     }else{
-        dom.popPlay.innerText = "⏸";
+        dom.popPlay.innerText = "暂停";
         dom.btnPlay.innerText = "⏸";
         dom.btnBottomPause.innerText = "⏸";
     }
@@ -1096,27 +896,6 @@ function parseLyricAll(text, ext){
     }
     list.sort((a, b) => a.time - b.time);
     return list;
-}
-function renderVideoLyric(activeIdx, currentTime){
-    if (lyricArr.length === 0) {
-        dom.videoLyric.innerHTML = `<div class="lyric-item active">暂无歌词</div>`;
-        return;
-    }
-    const half = Math.floor(MAX_SHOW_LINES / 2);
-    let start = activeIdx - half;
-    if (start < 0) start = 0;
-    let end = start + 3;
-    if (end > lyricArr.length) {
-        end = lyricArr.length;
-        start = end - 3;
-        if (start < 0) start = 0;
-    }
-    let html = "";
-    for (let i = start; i < end; i++) {
-        const line = lyricArr[i];
-        html += `<div class="lyric-item ${i === activeIdx ? "active" : ""}">${escapeHtml(line.txt)}</div>`;
-    }
-    dom.videoLyric.innerHTML = html;
 }
 function renderLyricLine(lineData, isActive, currentTime){
     const div = document.createElement("div");
@@ -1391,23 +1170,8 @@ dom.btnBottomPause.onclick = () => {
 };
 dom.btnRewind.onclick = () => { dom.popMedia.currentTime = Math.max(0, dom.popMedia.currentTime - 5); };
 dom.btnForward.onclick = () => { dom.popMedia.currentTime = dom.popMedia.currentTime + 5; };
-dom.popRewind = document.getElementById("popRewind");
-dom.popForward = document.getElementById("popForward");
-dom.popRewind.onclick = () => { dom.popMedia.currentTime = Math.max(0, dom.popMedia.currentTime - 5); };
-dom.popForward.onclick = () => { dom.popMedia.currentTime = dom.popMedia.currentTime + 5; };
-dom.popFav.onclick = () => {
-    if(currentPlayItem) reportCollect(currentPlayItem.resourceKey);
-};
-dom.popComment.onclick = () => {
-    alert("评论功能待对接接口");
-};
 dom.bottomProgressBar.addEventListener("click", e => {
     const rect = dom.bottomProgressBar.getBoundingClientRect();
-    const percent = (e.clientX - rect.left) / rect.width;
-    if (dom.popMedia.duration) dom.popMedia.currentTime = percent * dom.popMedia.duration;
-});
-dom.controlProgressTrack.addEventListener("click", e => {
-    const rect = dom.controlProgressTrack.getBoundingClientRect();
     const percent = (e.clientX - rect.left) / rect.width;
     if (dom.popMedia.duration) dom.popMedia.currentTime = percent * dom.popMedia.duration;
 });
@@ -1416,35 +1180,22 @@ dom.btnMode.onclick = () => {
     if (playMode > 2) playMode = 0;
     const modeText = ["🔁列表循环", "🔂单曲循环", "🎲随机播放"];
     dom.btnMode.innerText = modeText[playMode];
-    dom.popModeText.textContent = modeText[playMode];
+};
+dom.btnBottomFav.onclick = () => {
+    if(currentPlayItem) reportCollect(currentPlayItem.resourceKey);
 };
 dom.popMedia.addEventListener("play",syncPlayButtonState);
 dom.popMedia.addEventListener("pause",syncPlayButtonState);
 dom.popMedia.addEventListener("timeupdate", () => {
     const t = dom.popMedia.currentTime;
-    const d = dom.popMedia.duration || 0;
-    const v = dom.popMedia.volume;
-    dom.popCurrentTime.textContent = formatTime(t);
-    dom.popDuration.textContent = formatTime(d);
-    dom.popVolume.textContent = Math.round(v * 100) + "%";
     let active = -1;
     for (let i = 0; i < lyricArr.length; i++) { if (lyricArr[i].time <= t) active = i; }
     if (active !== currentLyricLine) currentLyricLine = active;
     renderLyricView(currentLyricLine, t);
-    renderVideoLyric(currentLyricLine, t);
-    if (d) {
-        const pct = t / d;
+    if (dom.popMedia.duration) {
+        const pct = t / dom.popMedia.duration;
         dom.bottomDot.style.left = (pct * 100) + "%";
-        dom.controlProgressFill.style.width = (pct * 100) + "%";
-        dom.controlProgressThumb.style.left = (pct * 100) + "%";
-        dom.controlCurrentTime.textContent = formatTime(t);
-        dom.controlDuration.textContent = formatTime(d);
     }
-});
-dom.popMedia.addEventListener("loadedmetadata", () => {
-    const d = dom.popMedia.duration;
-    dom.popDuration.textContent = formatTime(d);
-    dom.controlDuration.textContent = formatTime(d);
 });
 dom.popMedia.addEventListener("ended", () => {
     if (playMode === 1) {
