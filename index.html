@@ -18,7 +18,7 @@ body{
     display:flex;
     align-items:center;
     padding:0 24px;
-    gap:24px;
+    gap:16px;
     border-bottom:1px solid rgba(255,255,255,0.2);
     position:fixed;
     top:0;left:0;right:0;
@@ -37,6 +37,20 @@ body{
 }
 .search-box::placeholder{
     color:rgba(60,60,80,0.5);
+}
+.app-download-btn{
+    border:1px solid rgba(255,255,255,0.4);
+    background:rgba(255,255,255,0.3);
+    border-radius:12px;
+    padding:7px 14px;
+    color:#6b3fc9;
+    cursor:pointer;
+    font-size:14px;
+    transition:0.22s ease;
+    white-space:nowrap;
+}
+.app-download-btn:hover{
+    background:rgba(255,255,255,0.45);
 }
 .tab-group{
     display:flex;
@@ -273,7 +287,6 @@ body{
     transition: all 0.24s ease;
     pointer-events:auto;
 }
-/*修复：mini模式右下角悬浮，无scale，按钮点击正常*/
 .popup-mask.mini .popup-player-box{
     left:auto;
     top:auto;
@@ -354,7 +367,6 @@ body{
     color:#1b1b1b;
 }
 .card-more-menu div:hover{background:rgba(255,255,255,0.35);}
-/*重点修复：歌词弹窗开启点击穿透，只允许内部控件接收点击，不遮挡下方卡片*/
 .float-lyric{
     position:absolute;
     width:420px;
@@ -370,7 +382,6 @@ body{
     pointer-events:none;
 }
 .float-lyric.show{display:block;}
-/*内部子元素恢复鼠标事件，按钮、文字可以正常交互*/
 .float-lyric > *{
     pointer-events:auto;
 }
@@ -436,18 +447,93 @@ body{
     font-size:14px;
     color:#111;
 }
+/* App下载弹窗 */
+.app-mask{
+    position:fixed;
+    inset:0;
+    background:rgba(20,15,40,0.35);
+    backdrop-filter:blur(6px);
+    z-index:400;
+    display:none;
+    align-items:center;
+    justify-content:center;
+}
+.app-mask.show{display:flex;}
+.app-box{
+    width:520px;
+    max-width:92vw;
+    max-height:78vh;
+    overflow-y:auto;
+    background:rgba(255,255,255,0.18);
+    border:1px solid rgba(255,255,255,0.4);
+    border-radius:18px;
+    padding:22px;
+    box-shadow:0 12px 40px rgba(80,50,160,0.25);
+}
+.app-title-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:16px;
+}
+.app-title-row h3{
+    font-size:20px;
+    color:#1a1a1a;
+}
+.app-group{
+    margin-bottom:18px;
+}
+.app-group-name{
+    font-weight:bold;
+    color:#443388;
+    margin-bottom:8px;
+    font-size:15px;
+}
+.app-file{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    padding:10px 12px;
+    margin-bottom:8px;
+    background:rgba(255,255,255,0.25);
+    border:1px solid rgba(255,255,255,0.3);
+    border-radius:10px;
+}
+.app-file-name{
+    font-size:14px;
+    color:#1b1b1b;
+    word-break:break-all;
+}
+.app-download-now{
+    border:none;
+    background:#8364e8;
+    color:#fff;
+    padding:7px 14px;
+    border-radius:8px;
+    cursor:pointer;
+    white-space:nowrap;
+}
+.app-download-now:hover{background:#7252dd;}
+.app-empty{
+    font-size:13px;
+    color:rgba(30,30,60,0.6);
+    padding:6px 0;
+}
 @media (max-width:1400px){.card-wrap{grid-template-columns:repeat(5,1fr);}}
-@media (max:1000px){.card-wrap{grid-template-columns:repeat(4,1fr);}}
-@media (max:720px){
+@media (max-width:1000px){.card-wrap{grid-template-columns:repeat(4,1fr);}}
+@media (max-width:720px){
     .left-sidebar{display:none;}
     .main-content{margin-left:0;}
     .card-wrap{grid-template-columns:repeat(2,1fr);}
+    .search-box{width:160px;}
 }
 </style>
 </head>
 <body>
 <div class="top-header">
     <input class="search-box" placeholder="搜索作品、作者"/>
+    <div class="app-download-btn" id="openAppDownload">App 下载</div>
     <div class="tab-group">
         <div class="tab-item active" data-type="music">音乐</div>
         <div class="tab-item" data-type="video">视频</div>
@@ -477,6 +563,24 @@ body{
     <button id="btnBottomPause">⏸</button>
     <button id="btnFullScreen">⛶全屏</button>
 </div>
+
+<div class="app-mask" id="appMask">
+    <div class="app-box">
+        <div class="app-title-row">
+            <h3>下载 App</h3>
+            <button class="popup-close" id="closeAppDownload">×</button>
+        </div>
+        <div class="app-group">
+            <div class="app-group-name">安卓 Android</div>
+            <div id="androidFileList"><div class="app-empty">读取中...</div></div>
+        </div>
+        <div class="app-group">
+            <div class="app-group-name">电脑 PC</div>
+            <div id="pcFileList"><div class="app-empty">读取中...</div></div>
+        </div>
+    </div>
+</div>
+
 <div class="popup-mask" id="popupMask">
     <div class="popup-player-box" id="popupBox">
         <div class="popup-header-bar" id="popupDragBar">
@@ -515,6 +619,7 @@ const API_BASE = "https://api.busisi.com";
 const DEFAULT_COVER = "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><rect fill='%23ddd' width='300' height='300'/><text x='50%' y='50%' font-size='22' text-anchor='middle' fill='%23888'>暂无封面</text></svg>";
 const MAX_SHOW_LINES = 7;
 const MAX_HISTORY_COUNT = 50;
+const HIDDEN_TRACK_WORDS = ["伴奏","人声","inst","instrumental","accompaniment","vocal","karaoke"];
 let playQueue = [];
 let currentIndex = 0;
 let playMode = 0;
@@ -528,6 +633,11 @@ let popupDragging = false;
 let dragStartX, dragStartY, boxStartLeft, boxStartTop;
 const coverCache = {};
 const dom = {
+    appMask:document.getElementById("appMask"),
+    openAppDownload:document.getElementById("openAppDownload"),
+    closeAppDownload:document.getElementById("closeAppDownload"),
+    androidFileList:document.getElementById("androidFileList"),
+    pcFileList:document.getElementById("pcFileList"),
     floatLyric:document.getElementById("floatLyric"),
     lyricContainer:document.getElementById("lyricContainer"),
     lyricSearchInput:document.getElementById("lyricSearchInput"),
@@ -560,6 +670,60 @@ const dom = {
     btnFullScreen:document.getElementById("btnFullScreen"),
     bottomPlayerWrap:document.getElementById("bottomPlayerWrap")
 };
+
+function isHiddenTrack(key){
+    const lower = String(key).toLowerCase();
+    return HIDDEN_TRACK_WORDS.some(w => lower.includes(w.toLowerCase()));
+}
+
+async function loadAppGroup(prefix, container){
+    container.innerHTML = '<div class="app-empty">读取中...</div>';
+    try{
+        const url = `${API_BASE}/list?prefix=${encodeURIComponent(prefix)}`;
+        const res = await fetch(url);
+        let list = await res.json();
+        if(!Array.isArray(list)) list = [];
+        const files = list
+            .map(x => x.key)
+            .filter(k => k && k !== prefix && k.startsWith(prefix))
+            .filter(k => !k.endsWith("/"));
+        if(files.length === 0){
+            container.innerHTML = '<div class="app-empty">暂无安装包</div>';
+            return;
+        }
+        container.innerHTML = "";
+        files.forEach(key => {
+            const fileName = key.split("/").pop();
+            const row = document.createElement("div");
+            row.className = "app-file";
+            const name = document.createElement("div");
+            name.className = "app-file-name";
+            name.textContent = fileName;
+            const btn = document.createElement("button");
+            btn.className = "app-download-now";
+            btn.textContent = "点击下载";
+            btn.onclick = () => {
+                window.open(`${API_BASE}/file?key=${encodeURIComponent(key)}`, "_blank");
+            };
+            row.appendChild(name);
+            row.appendChild(btn);
+            container.appendChild(row);
+        });
+    }catch(err){
+        container.innerHTML = '<div class="app-empty">读取失败：'+escapeHtml(err.message)+'</div>';
+    }
+}
+
+dom.openAppDownload.addEventListener("click", () => {
+    dom.appMask.classList.add("show");
+    loadAppGroup("app/android/", dom.androidFileList);
+    loadAppGroup("app/pc/", dom.pcFileList);
+});
+dom.closeAppDownload.addEventListener("click", () => dom.appMask.classList.remove("show"));
+dom.appMask.addEventListener("click", e => {
+    if(e.target === dom.appMask) dom.appMask.classList.remove("show");
+});
+
 (function initPopupDrag(){
     dom.popupDragBar.addEventListener("mousedown",e=>{
         if(e.target.tagName === "BUTTON") return;
@@ -627,34 +791,10 @@ async function autoFetchCover(title, author){
         const url = `${API_BASE}/file?key=${baseKey}${ext}`;
         try{
             const resp = await fetch(url,{method:"HEAD"});
-            if(resp.ok){
-                return url;
-            }
-        }catch(e){
-            continue;
-        }
+            if(resp.ok) return url;
+        }catch(e){}
     }
     return null;
-}
-function getRandomPlayCount(){
-    const min = 120000, max = 8000000;
-    return Math.floor(Math.random()*(max - min + 1)) + min;
-}
-function getRandomFavCount(){
-    const min = 330000, max = 9000000;
-    return Math.floor(Math.random() * (max - min + 1)) + min;
-}
-function startAutoPlayCount(){
-    if(!currentPlayItem) return;
-    if(playCountTimer) clearInterval(playCountTimer);
-    playCountTimer = setInterval(()=>{
-        if(!currentPlayItem) return;
-        if(dom.popMedia.paused) return;
-        currentPlayItem.playCount += 1;
-    }, 60000);
-}
-function stopAutoPlayCount(){
-    if(playCountTimer){ clearInterval(playCountTimer); playCountTimer = null; }
 }
 function getPlayHistory(){
     const raw = localStorage.getItem("posiPlayHistory");
@@ -678,10 +818,10 @@ function renderHistory(){
         dom.historyList.innerHTML = `<div style="opacity:0.6;font-size:13px;">暂无播放记录</div>`;
         return;
     }
-    list.forEach((item,index)=>{
+    list.forEach((item)=>{
         const div = document.createElement("div");
         div.className = "history-item";
-        div.textContent = `${index+1}. ${item.name}`;
+        div.textContent = item.name;
         div.onclick = ()=> openPopupPlayer(item);
         dom.historyList.appendChild(div);
     })
@@ -829,8 +969,8 @@ document.addEventListener("keydown", function (e) {
     switch (e.key) {
         case " ":
             e.preventDefault();
-            if (dom.popMedia.paused) { dom.popMedia.play(); startAutoPlayCount(); }
-            else { dom.popMedia.pause(); stopAutoPlayCount(); }
+            if (dom.popMedia.paused) dom.popMedia.play();
+            else dom.popMedia.pause();
             syncPlayButtonState();
             break;
         case "ArrowLeft": e.preventDefault(); dom.popMedia.currentTime = Math.max(0, dom.popMedia.currentTime - 5); break;
@@ -849,6 +989,24 @@ function formatWan(num){
     if (res.endsWith(".0")) res = res.slice(0, -2);
     return res + "万";
 }
+async function reportPlay(key){
+    try{
+        await fetch(`${API_BASE}/play`,{
+            method:"POST",
+            headers:{"Content-Type":"application/json"},
+            body:JSON.stringify({key, type:"user"})
+        });
+    }catch(e){}
+}
+async function reportCollect(key){
+    try{
+        await fetch(`${API_BASE}/collect`,{
+            method:"POST",
+            headers:{"Content-Type":"application/json"},
+            body:JSON.stringify({key, action:"add"})
+        });
+    }catch(e){}
+}
 async function renderOneCard(item){
     const div = document.createElement("div");
     div.className = "card-item";
@@ -864,8 +1022,9 @@ async function renderOneCard(item){
             </div>
             <div class="card-author"></div>
             <div class="card-stat">
-                <span>播放:${formatWan(item.playCount)}</span>
-                <span>收藏:${formatWan(item.favCount)}</span>
+                <span>播放:${formatWan(item.totalPlay)}</span>
+                <span>收藏:${formatWan(item.collect)}</span>
+                <span>评论:${formatWan(item.commentCount)}</span>
             </div>
         </div>
         <button class="btn-card-download">${currentCategory==="image"?"查看":"播放"}</button>
@@ -874,13 +1033,9 @@ async function renderOneCard(item){
     const coverImg = div.querySelector(".card-cover img");
     if(currentCategory === "music"){
         const coverSrc = await autoFetchCover(item.name, item.author);
-        if(coverSrc){
-            coverImg.src = coverSrc;
-        }
+        if(coverSrc) coverImg.src = coverSrc;
     }
-    coverImg.onerror = function(){
-        this.src = DEFAULT_COVER;
-    };
+    coverImg.onerror = function(){ this.src = DEFAULT_COVER; };
     div.querySelector(".card-more").addEventListener("click", e => {
         e.stopPropagation();
         const rect = e.target.getBoundingClientRect();
@@ -915,7 +1070,7 @@ function renderDonateView(list){
         if(lower.includes("微信")) wechatItem = it;
         if(lower.includes("支付宝")) alipayItem = it;
     }
-    const html = `
+    dom.cardWrap.innerHTML = `
     <div class="donate-card-wrap">
         <div class="donate-item">
             <img src="${wechatItem ? `${API_BASE}/file?key=${encodeURIComponent(wechatItem.resourceKey)}` : DEFAULT_COVER}">
@@ -925,9 +1080,7 @@ function renderDonateView(list){
             <img src="${alipayItem ? `${API_BASE}/file?key=${encodeURIComponent(alipayItem.resourceKey)}` : DEFAULT_COVER}">
             <div class="donate-name">${alipayItem ? escapeHtml(alipayItem.name) : "支付宝赞赏(未找到资源)"}</div>
         </div>
-    </div>
-    `;
-    dom.cardWrap.innerHTML = html;
+    </div>`;
 }
 function renderCard(list){
     if(currentCategory === "image"){
@@ -935,15 +1088,9 @@ function renderCard(list){
         return;
     }
     dom.cardWrap.innerHTML = "";
-    list.forEach(item => {
-        if (item.favCount === null || item.favCount === undefined) {
-            item.favCount = getRandomFavCount();
-        }
-        renderOneCard(item);
-    });
+    list.forEach(item => renderOneCard(item));
 }
 function openPopupPlayer(item){
-    stopAutoPlayCount();
     currentPlayItem = item;
     dom.popTitle.innerText = item.name;
     dom.popAuthor.innerText = "";
@@ -957,18 +1104,17 @@ function openPopupPlayer(item){
     addPlayHistory(item);
     currentIndex = playQueue.findIndex(p => p.resourceKey === item.resourceKey);
     if(currentCategory === "music") autoLoadLyric(item.resourceKey);
+    reportPlay(item.resourceKey);
     dom.popMedia.play().then(()=>{
         syncPlayButtonState();
-        startAutoPlayCount();
     }).catch(()=>{
         syncPlayButtonState();
     });
 }
 dom.popupMini.addEventListener("click",()=>{
     popupIsMini = !popupIsMini;
-    if(popupIsMini){
-        dom.popupMask.classList.add("mini");
-    }else{
+    if(popupIsMini) dom.popupMask.classList.add("mini");
+    else{
         dom.popupMask.classList.remove("mini");
         dom.popupBox.style.left = "";
         dom.popupBox.style.top = "";
@@ -978,7 +1124,6 @@ dom.popupClose.addEventListener("click", () => {
     closePopupMask();
     dom.floatLyric.classList.remove("show");
     dom.popMedia.pause();
-    stopAutoPlayCount();
     syncPlayButtonState();
 });
 dom.bottomPlayerWrap.addEventListener("click",(e)=>{
@@ -991,13 +1136,8 @@ dom.bottomPlayerWrap.addEventListener("click",(e)=>{
     }
 });
 dom.popPlay.addEventListener("click", () => {
-    if (dom.popMedia.paused) {
-        dom.popMedia.play();
-        startAutoPlayCount();
-    } else {
-        dom.popMedia.pause();
-        stopAutoPlayCount();
-    }
+    if (dom.popMedia.paused) dom.popMedia.play();
+    else dom.popMedia.pause();
     syncPlayButtonState();
 });
 dom.popFull.addEventListener("click", toggleFullscreen);
@@ -1019,13 +1159,13 @@ document.getElementById("popNext").addEventListener("click", playNext);
 dom.btnPrev.onclick = playPrev;
 dom.btnNext.onclick = playNext;
 dom.btnPlay.onclick = () => {
-    if (dom.popMedia.paused) { dom.popMedia.play(); startAutoPlayCount(); }
-    else { dom.popMedia.pause(); stopAutoPlayCount(); }
+    if (dom.popMedia.paused) dom.popMedia.play();
+    else dom.popMedia.pause();
     syncPlayButtonState();
 };
 dom.btnBottomPause.onclick = () => {
-    if (dom.popMedia.paused) { dom.popMedia.play(); startAutoPlayCount(); }
-    else { dom.popMedia.pause(); stopAutoPlayCount(); }
+    if (dom.popMedia.paused) dom.popMedia.play();
+    else dom.popMedia.pause();
     syncPlayButtonState();
 };
 dom.btnRewind.onclick = () => { dom.popMedia.currentTime = Math.max(0, dom.popMedia.currentTime - 5); };
@@ -1041,9 +1181,11 @@ dom.btnMode.onclick = () => {
     const modeText = ["🔁列表循环", "🔂单曲循环", "🎲随机播放"];
     dom.btnMode.innerText = modeText[playMode];
 };
-dom.btnBottomFav.onclick = () => { alert("收藏逻辑，对接后端收藏接口"); };
-dom.popMedia.addEventListener("play",()=>{syncPlayButtonState();startAutoPlayCount();});
-dom.popMedia.addEventListener("pause",()=>{syncPlayButtonState();stopAutoPlayCount();});
+dom.btnBottomFav.onclick = () => {
+    if(currentPlayItem) reportCollect(currentPlayItem.resourceKey);
+};
+dom.popMedia.addEventListener("play",syncPlayButtonState);
+dom.popMedia.addEventListener("pause",syncPlayButtonState);
 dom.popMedia.addEventListener("timeupdate", () => {
     const t = dom.popMedia.currentTime;
     let active = -1;
@@ -1056,13 +1198,10 @@ dom.popMedia.addEventListener("timeupdate", () => {
     }
 });
 dom.popMedia.addEventListener("ended", () => {
-    stopAutoPlayCount();
     if (playMode === 1) {
         dom.popMedia.currentTime = 0;
         dom.popMedia.play();
-        startAutoPlayCount();
-    }
-    else playNext();
+    } else playNext();
 });
 (function initLyricDrag(){
     const wrap = dom.floatLyric;
@@ -1086,7 +1225,7 @@ dom.moreMenu.addEventListener("click", e => {
     const act = e.target.dataset.act;
     const item = JSON.parse(dom.moreMenu.dataset.cur);
     if (act === "share") alert(`分享：${item.name}`);
-    if (act === "addToCollect") alert("加入收藏，对接接口");
+    if (act === "addToCollect") reportCollect(item.resourceKey);
     if (act === "copyKey") { navigator.clipboard.writeText(item.resourceKey); alert("已复制资源key"); }
     dom.moreMenu.classList.remove("show");
 });
@@ -1096,15 +1235,13 @@ document.querySelectorAll(".tab-item").forEach(tab => {
         document.querySelectorAll(".tab-item").forEach(t => t.classList.remove("active"));
         this.classList.add("active");
         currentCategory = this.dataset.type;
+        document.querySelector(".search-box").value = "";
         loadResourceList(currentCategory);
     });
 });
 document.querySelector(".search-box").addEventListener("input", e => {
     const kw = e.target.value.trim().toLowerCase();
-    const filtered = playQueue.filter(item => {
-        const name = (item.name || "").toLowerCase();
-        return name.includes(kw);
-    });
+    const filtered = playQueue.filter(item => (item.name || "").toLowerCase().includes(kw));
     renderCard(filtered);
 });
 async function loadResourceList(category="music"){
@@ -1115,23 +1252,27 @@ async function loadResourceList(category="music"){
     try{
         const res = await fetch(fetchUrl);
         const listRaw = await res.json();
-        playQueue = listRaw.map(obj=>{
-            const filename = obj.key;
-            let name = filename;
-            const lastSlash = name.lastIndexOf("/");
-            if (lastSlash !== -1) {
-                name = name.substring(lastSlash + 1);
-            }
-            name = name.replace(/\.[^/.]+$/,"");
-            return {
-                resourceKey: obj.key,
-                name: name,
-                author:"",
-                coverImg:"",
-                playCount:getRandomPlayCount(),
-                favCount:getRandomFavCount()
-            };
-        });
+        playQueue = listRaw
+            .filter(obj => {
+                if(category !== "music") return true;
+                return !isHiddenTrack(obj.key);
+            })
+            .map(obj=>{
+                const filename = obj.key;
+                let name = filename;
+                const lastSlash = name.lastIndexOf("/");
+                if (lastSlash !== -1) name = name.substring(lastSlash + 1);
+                name = name.replace(/\.[^/.]+$/,"");
+                return {
+                    resourceKey: obj.key,
+                    name: name,
+                    author:"",
+                    coverImg:"",
+                    totalPlay: obj.totalPlay || 0,
+                    collect: obj.collect || 0,
+                    commentCount: obj.commentCount || 0
+                };
+            });
         renderCard(playQueue);
         renderHistory();
     }catch(err){
